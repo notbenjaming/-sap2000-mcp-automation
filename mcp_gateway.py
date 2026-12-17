@@ -44,14 +44,6 @@ from solver_router import SolverRouter
 from optimization_loop import run_optimization, LoopResult
 from knowledge_store import KnowledgeStore
 
-# 真实 SAP2000 接入（带 Mock 降级）
-try:
-    from sap2000_worker import create_sap2000_solver
-    HAS_SAP2000_WORKER = True
-except ImportError:
-    HAS_SAP2000_WORKER = False
-    logger.warning("sap2000_worker 不可用，optimize_model 将使用纯 Mock 模式")
-
 # ============================================================================
 # 日志配置
 # ============================================================================
@@ -61,6 +53,14 @@ logging.basicConfig(
     format='%(asctime)s [%(levelname)s] %(name)s: %(message)s',
 )
 logger = logging.getLogger("mcp_gateway")
+
+# 真实 SAP2000 接入（带 Mock 降级）
+try:
+    from sap2000_worker import create_sap2000_solver
+    HAS_SAP2000_WORKER = True
+except ImportError:
+    HAS_SAP2000_WORKER = False
+    logger.warning("sap2000_worker 不可用，optimize_model 将使用纯 Mock 模式")
 
 
 # ============================================================================

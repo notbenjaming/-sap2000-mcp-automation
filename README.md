@@ -46,7 +46,8 @@ SAP2000 v24 自动化建模与求解工具集，通过 COM/OAPI 与 SAP2000 GUI 
 - **操作系统**: Windows 10 / 11
 - **SAP2000**: v24（已安装并能正常启动 GUI）
 - **Python**: 3.11+
-- **依赖**: `pywin32` (COM 接口)
+- **依赖**: `pywin32`（COM 接口）、`pydantic`（IR 数据模型）、`mcp<2`（MCP 服务端，v1 API `FastMCP`）、`fastapi` + `uvicorn`（HTTP 网关 `mcp_gateway.py`）
+  - `mcp<2` 是承重约束：mcp 2.x 已把 `FastMCP` 更名为 `MCPServer`（模块路径 `mcp.server.fastmcp` → `mcp.server.mcpserver`），本项目代码用的是 v1 API，装 2.x 会直接 `ModuleNotFoundError`
 - **.NET**: 8.0 Desktop Runtime（SAP2000 OAPI 要求）
 
 ## 安装
@@ -54,7 +55,7 @@ SAP2000 v24 自动化建模与求解工具集，通过 COM/OAPI 与 SAP2000 GUI 
 ```powershell
 git clone https://github.com/notbenjaming/-sap2000-mcp-automation.git
 cd -sap2000-mcp-automation
-pip install pywin32
+pip install pywin32 pydantic "mcp<2" fastapi uvicorn
 ```
 
 ## 快速开始
