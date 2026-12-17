@@ -55,12 +55,28 @@ logging.basicConfig(
 logger = logging.getLogger("mcp_gateway")
 
 # 真实 SAP2000 接入（带 Mock 降级）
+#
+# 只有 sap2000_worker 模块本身不存在时才允许降级到 Mock。
+# 模块在、但它自己的依赖（pywin32 / psutil）缺失属于安装错误，必须立刻报错 ——
+# 否则网关会静默跑 Mock 模式，让人误以为在调真 SAP2000。
 try:
     from sap2000_worker import create_sap2000_solver
     HAS_SAP2000_WORKER = True
-except ImportError:
-    HAS_SAP2000_WORKER = False
-    logger.warning("sap2000_worker 不可用，optimize_model 将使用纯 Mock 模式")
+except ModuleNotFoundError as e:
+    if e.name == "sap2000_worker":
+        HAS_SAP2000_WORKER = False
+        logger.warning("未找到 sap2000_worker 模块，optimize_model 将使用纯 Mock 模式")
+    else:
+        # sap2000_worker 存在，但它自己的依赖缺失 —— 安装错误，不静默降级
+        raise ImportError(
+            f"sap2000_worker 导入失败：缺少依赖 '{e.name}'。\n"
+            "请先安装: pip install -r requirements.txt"
+        ) from e
+except ImportError as e:
+    raise ImportError(
+        "sap2000_worker 导入失败（依赖缺失或符号不存在）。\n"
+        "请先安装: pip install -r requirements.txt"
+    ) from e
 
 
 # ============================================================================

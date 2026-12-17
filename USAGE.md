@@ -28,8 +28,8 @@
 - ✅ **SAP2000 v24** 已安装（默认 `D:\SAP2000\SAP2000.exe`）
 - ✅ **Python 3.11+** 已安装
 - ✅ **依赖包**（一次性安装）：
-  ```bash
-  pip install mcp comtypes psutil
+  ```powershell
+  pip install -r requirements.txt
   ```
 - ✅ **Hermes Agent** 已安装（或 Claude Desktop / Cursor 等其他 MCP 客户端）
 
