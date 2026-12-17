@@ -1,0 +1,6 @@
+# SAP2000 MCP 自动化工具集 —— 测试依赖
+#
+#   pip install -r requirements.txt -r requirements-dev.txt
+#
+# 与运行时依赖分开，避免把测试框架带进生产安装。
+pytest==9.2.0

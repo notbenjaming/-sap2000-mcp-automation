@@ -1,5 +1,7 @@
 # SAP2000 MCP Automation
 
+[![CI](https://github.com/notbenjaming/-sap2000-mcp-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/notbenjaming/-sap2000-mcp-automation/actions/workflows/ci.yml)
+
 SAP2000 v24 自动化建模与求解工具集，通过 COM/OAPI 与 SAP2000 GUI 交互，并通过 MCP (Model Context Protocol) 暴露给 AI agent。
 
 ## 项目结构
@@ -46,8 +48,9 @@ SAP2000 v24 自动化建模与求解工具集，通过 COM/OAPI 与 SAP2000 GUI 
 - **操作系统**: Windows 10 / 11
 - **SAP2000**: v24（已安装并能正常启动 GUI）
 - **Python**: 3.11+
-- **依赖**: `pywin32`（COM 接口）、`pydantic`（IR 数据模型）、`mcp<2`（MCP 服务端，v1 API `FastMCP`）、`fastapi` + `uvicorn`（HTTP 网关 `mcp_gateway.py`）
-  - `mcp<2` 是承重约束：mcp 2.x 已把 `FastMCP` 更名为 `MCPServer`（模块路径 `mcp.server.fastmcp` → `mcp.server.mcpserver`），本项目代码用的是 v1 API，装 2.x 会直接 `ModuleNotFoundError`
+- **依赖**: 见 `requirements.txt`（运行时）与 `requirements-dev.txt`（测试），版本已钉死
+  - `pywin32`（COM 接口）、`psutil`（进程管理）、`pydantic`（IR 数据模型）、`mcp==1.30.0`（MCP 服务端，v1 API `FastMCP`）、`fastapi` + `uvicorn`（HTTP 网关 `mcp_gateway.py`）
+  - `mcp` **不得升到 2.x**：2.x 已把 `FastMCP` 更名为 `MCPServer`（模块路径 `mcp.server.fastmcp` → `mcp.server.mcpserver`），本项目代码用的是 v1 API，装 2.x 会直接 `ModuleNotFoundError`
 - **.NET**: 8.0 Desktop Runtime（SAP2000 OAPI 要求）
 
 ## 安装
@@ -55,8 +58,20 @@ SAP2000 v24 自动化建模与求解工具集，通过 COM/OAPI 与 SAP2000 GUI 
 ```powershell
 git clone https://github.com/notbenjaming/-sap2000-mcp-automation.git
 cd -sap2000-mcp-automation
-pip install pywin32 pydantic "mcp<2" fastapi uvicorn
+pip install -r requirements.txt
 ```
+
+## 测试
+
+```powershell
+pip install -r requirements-dev.txt
+pytest -q            # 冒烟测试：MCP 工具注册数与文档声明数一致（不需要 SAP2000 在运行）
+```
+
+仓库里的 `test_sap_basic.py` / `test_sap_oapi.py` / `test_sap_v3.py` 是**需要 SAP2000 v24 运行中**的脚本
+（收集阶段就 exit 或报错，不是 pytest 用例），`pytest.ini` 已把它们排除；直接跑用 `python test_sap_basic.py`。
+
+CI（`.github/workflows/ci.yml`）在每次 push / PR 上执行 compileall + 冒烟测试。
 
 ## 快速开始
 

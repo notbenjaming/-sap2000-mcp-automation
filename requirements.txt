@@ -1,0 +1,24 @@
+# SAP2000 MCP 自动化工具集 —— 运行依赖
+#
+#   Windows + Python 3.11+（本仓库在 3.12.10 上验证）
+#   安装：pip install -r requirements.txt
+#
+# 版本按实际验证通过的组合钉死。
+# mcp 必须锁 1.x：mcp 2.x 已把 FastMCP 更名为 MCPServer
+# （mcp.server.fastmcp -> mcp.server.mcpserver），本项目代码用的是 v1 API，装 2.x 直接 ModuleNotFoundError。
+
+# COM 接口（连接 SAP2000 v24）
+pywin32==311
+
+# 进程管理（sap2000_worker / modify_model 用它查找与终止 SAP2000 进程）
+psutil==7.2.2
+
+# IR 数据模型
+pydantic==2.14.4
+
+# MCP 服务端（v1 API FastMCP）
+mcp==1.30.0
+
+# HTTP 网关 mcp_gateway.py
+fastapi==0.168.1
+uvicorn==0.58.0
